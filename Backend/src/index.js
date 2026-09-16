@@ -1,6 +1,7 @@
 //this dependency helps us extract environment variables to use them across the server globally.
 import dotenv from "dotenv";
 import connectDB from "./config/database.js";
+import app  from "./app.js";
 //this is how the env file will be accessed from the file path to get your env variables
 dotenv.config({
     path: './.env'});
