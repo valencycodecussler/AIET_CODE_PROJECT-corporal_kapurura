@@ -1,6 +1,6 @@
 {
-  "watch": ["src"],
+  "watch": ["Backend/src"],
   "ext": "js,json",
-  "ignore": ["src/**/*.test.js"],
-  "exec": "node src/index.js"
+  "ignore": ["Backend/src/**/*.test.js"],
+  "exec": "node Backend/src/index.js"
 }

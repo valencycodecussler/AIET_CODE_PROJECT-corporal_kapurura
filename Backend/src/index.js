@@ -1,28 +1,25 @@
-//this dependency helps us extract environment variables to use them across the server globally.
 import dotenv from "dotenv";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import connectDB from "./config/database.js";
-import app  from "./app.js";
-//this is how the env file will be accessed from the file path to get your env variables
-dotenv.config({
-    path: './.env'});
-const startServer = async()=>{
+import app from "./app.js";
+
+const currentFile = fileURLToPath(import.meta.url);
+const currentDirectory = path.dirname(currentFile);
+
+dotenv.config({ path: path.resolve(currentDirectory, "../../.env") });
+
+const startServer = async () => {
     try {
-        await connectDB(); //import the connectDB from config folder database
-        app.on("Error!",(error)=>{
-            console.log("Error!",error);
-            throw error;
+        await connectDB();
+
+        app.listen(process.env.PORT || 8000, () => {
+            console.log(`Server is running on PORT:${process.env.PORT || 8000}`);
         });
 
-        app.listen(process.env.PORT || 8000,()=>{
-            console.log(`Server is running on PORT:${process.env.PORT}`);
-        })
-
     } catch (error) {
-        console.log(error);
-        {
-            console.log("MongoDB connection failed!",err);
-        }
-
+        console.error("MongoDB connection failed!", error);
     }
-}
+};
+
 startServer();

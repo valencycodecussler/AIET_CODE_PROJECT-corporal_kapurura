@@ -13,9 +13,9 @@
   "license": "ISC",
   "author": "Gerald S Kapurura",
   "type": "module",
-  "main": "index.js",
+  "main": "Backend/src/index.js",
   "scripts": {
-  "dev": "nodemon src/index.js"
+    "dev": "nodemon"
   },
   "dependencies": {
     "dotenv": "^17.4.2",

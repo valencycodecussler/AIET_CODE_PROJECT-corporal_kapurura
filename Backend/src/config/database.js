@@ -1,7 +1,7 @@
 import mongoose from "mongoose";//helps node.js app to talk to MongoDB database easily
 const connectDB = async()=>{ //async await-to delay certain tasks from starting before the current one finishes.
     try {
-        const connectionInstance = await mongoose.connect(`${process.env.MongoDB_URI}`)
+        const connectionInstance = await mongoose.connect(process.env.MONGODB_URI)
         console.log(`\n MongoDB connected!
             ${connectionInstance.connection.host}`//teels me the address of the connection instance
         );
