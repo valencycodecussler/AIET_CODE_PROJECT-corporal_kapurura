@@ -1,0 +1,25 @@
+{
+  "name": "valency_express_kapurura",
+  "version": "1.0.0",
+  "description": "FreeCodeCamp tutoria to express backend",
+  "homepage": "https://github.com/valencycodecussler/Valency_Express_Kapurura#readme",
+  "bugs": {
+    "url": "https://github.com/valencycodecussler/Valency_Express_Kapurura/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/valencycodecussler/Valency_Express_Kapurura.git"
+  },
+  "license": "ISC",
+  "author": "Gerald S Kapurura",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "mongoose": "^9.10.1"
+  }
+}
