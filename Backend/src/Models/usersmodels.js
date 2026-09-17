@@ -1,4 +1,6 @@
 import mongoose, { Schema } from "mongoose";
+import bcrypt from "bcrypt";
+
 const userSchema = new Schema(
     {
         username:{
@@ -31,4 +33,21 @@ const userSchema = new Schema(
         timestamps:true
     }
 )
+
+//before saving any password, we need to hash it.
+//pre-save hook to hash the password before saving it to the database
+//if the password is not modified, we don't need to hash it again.
+userSchema.pre("save", async function(){
+    if(!this.isModified("password")) return;
+
+    const salt = await bcrypt.genSalt(10);
+    this.password = await bcrypt.hash(this.password,salt);
+});
+
+//compare password method to compare the hashed password with the plain text password
+userSchema.methods.comparePassword = async function(enteredPassword){
+    return await bcrypt.compare(enteredPassword,this.password);
+};
+
+
 export const User = mongoose.model("User", userSchema)
