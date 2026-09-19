@@ -10,7 +10,7 @@
     <ul>
       <% products.forEach(product => { %>
         <li>
-          <strong><%= product.name %></strong> - $<%= product.price.toFixed(2) %><br>
+          <strong><%= product.name %></strong> - $<%= Number(product.price).toFixed(2) %><br>
           <span>Stock: <%= product.stock %></span><br>
           <p><%= product.description %></p>
         </li>

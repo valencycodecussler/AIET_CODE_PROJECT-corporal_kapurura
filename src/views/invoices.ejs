@@ -38,9 +38,9 @@
               <td><%= invoice.invoiceNumber %></td>
               <td><%= invoice.product ? invoice.product.name : 'Unknown product' %></td>
               <td><%= invoice.quantity %></td>
-              <td>$<%= invoice.totalPrice.toFixed(2) %></td>
+              <td>$<%= Number(invoice.totalPrice).toFixed(2) %></td>
               <td><%= invoice.status %></td>
-              <td><%= new Date(invoice.createdAt).toLocaleString() %></td>
+              <td><%= invoice.createdAt ? new Date(invoice.createdAt).toLocaleString() : 'N/A' %></td>
             </tr>
           <% }) %>
         </tbody>

@@ -1,10 +1,12 @@
 const express = require('express');
 const router = express.Router();
-const { User } = require('../models/db');  
-const bcrypt = require('bcrypt');
+const { User } = require('../models/db');
+const bcrypt = require('bcryptjs');
+const { createToken } = require('../utilities/auth');
+const { registrationValidation, loginValidation, validateRequest } = require('../utilities/validations');
 const saltRounds = 10;   
 
-router.post('/register', async (req, res) => {
+router.post('/register', registrationValidation, validateRequest, async (req, res) => {
   try {
     const { username, email, password } = req.body;
 
@@ -12,13 +14,19 @@ router.post('/register', async (req, res) => {
       return res.status(400).json({ error: 'Username, email and password are required' });
     }
 
-    const existing = await User.findOne({ where: { email } });
+    // Normalize email values so duplicate checks and login use the same format.
+    const normalizedEmail = email.trim().toLowerCase();
+    const existing = await User.findOne({ where: { email: normalizedEmail } });
     if (existing) {
       return res.status(409).json({ error: 'Email already registered' });
     }
 
     const hashedPassword = await bcrypt.hash(password, saltRounds);
-    const newUser = await User.create({ username, email, password: hashedPassword });
+    const newUser = await User.create({
+      username: username.trim(),
+      email: normalizedEmail,
+      password: hashedPassword
+    });
 
     res.status(201).json({
       message: 'User registered successfully',
@@ -31,11 +39,16 @@ router.post('/register', async (req, res) => {
 });
 
 
-router.post('/login', async (req, res) => {
+router.post('/login', loginValidation, validateRequest, async (req, res) => {
   try {
-    const { email, password } = req.body;
+    const { username, email, password } = req.body;
 
-    const user = await User.findOne({ where: { email } });
+    // Support either login identifier while keeping both auth endpoints consistent.
+    const user = await User.findOne({
+      where: username
+        ? { username: username.trim() }
+        : { email: email.trim().toLowerCase() }
+    });
     if (!user) {
       return res.status(401).json({ error: 'Invalid email or password' });
     }
@@ -45,12 +58,14 @@ router.post('/login', async (req, res) => {
       return res.status(401).json({ error: 'Invalid email or password' });
     }
 
-    req.session.loggedIn = true;
-    req.session.userId = user.id;
-    req.session.username = user.username;
+    // Fixed the previous mismatch between loggedIn/userId and req.session.user;
+    // protected order and invoice routes now receive one consistent identity.
+    req.session.user = { id: user.id, username: user.username };
+    const token = createToken(user);
 
     res.json({
       message: 'Login successful',
+      token,
       user: { id: user.id, username: user.username, email: user.email }
     });
   } catch (error) {
@@ -60,7 +75,3 @@ router.post('/login', async (req, res) => {
 });
 
 module.exports = router;
-
-console.log('User object:', User);
-console.log('typeof User:', typeof User);
-console.log('User.findOne:',User.findOne);

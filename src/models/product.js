@@ -11,7 +11,7 @@ module.exports = (sequelize) => {
         },
 
         name: {
-            type: DataTypes.STRING(100),
+            type: DataTypes.STRING(150),
             allowNull: false
         },
 
@@ -28,6 +28,11 @@ module.exports = (sequelize) => {
         stock: {
             type: DataTypes.INTEGER,
             allowNull: false
+        },
+
+        createdAt: {
+            type: DataTypes.DATE,
+            defaultValue: DataTypes.NOW
         }
 
     }, {

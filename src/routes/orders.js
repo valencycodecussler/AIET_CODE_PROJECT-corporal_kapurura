@@ -1,79 +1,80 @@
 const express = require('express');
 const router = express.Router();
-const Order = require('../models/order');
-const Product = require('../models/product');
-const User = require('../models/users');
-const Invoice = require('../models/invoice');
-//aunthentication route guard middleware 
-function isAuthenticated(req, res, next) {
-  if (req.session.user) {//if an established active session block object exists
-    return next();//then proceed directly to the actual route logic function downstream
-  }
-  res.status(401).json({ error: 'Unauthorized - please log in' });//block execution immedaitely
-}
-//places a shopping order; passes in the auntentication middleware check function before running route core
-router.post('/place', isAuthenticated, async (req, res) => {
+const { sequelize, Order, Product, User, Invoice } = require('../models/db');
+const { authenticate } = require('../utilities/auth');
+const { cartItemValidation, validateRequest } = require('../utilities/validations');
+
+// Both cookie sessions and JWTs are normalized to req.user by this middleware.
+const isAuthenticated = authenticate;
+// Create the stock update, order, and invoice as one database operation.
+router.post('/place', isAuthenticated, cartItemValidation, validateRequest, async (req, res) => {
+  let transaction;
   try {
     const { productId, quantity } = req.body;
 
-    if (!productId || !quantity || quantity < 1) {//checks field presence and makes sure quantity is not 0
+    if (!productId || !quantity || quantity < 1) {
       return res.status(400).json({ error: 'Please provide a valid productId and quantity' });
     }
 
-    const product = await Product.findById(productId);//confirms product item exists in system
+    transaction = await sequelize.transaction();
+    const product = await Product.findByPk(productId, { transaction, lock: transaction.LOCK.UPDATE });
     if (!product) {
+      await transaction.rollback();
       return res.status(404).json({ error: 'Product not found' });
     }
 
     if (product.stock < quantity) {//validates if available product inventory can cover request requirements
+      await transaction.rollback();
       return res.status(400).json({ error: 'Not enough stock available' });
     }
 
-    const user = await User.findById(req.session.user.id);//double checks checking user signature record exists
+    const user = await User.findByPk(req.user.id, { transaction });
     if (!user) {
+      await transaction.rollback();
       return res.status(401).json({ error: 'Invalid user session' });
     }
 
     product.stock -= quantity;//deducts purchased volumes from master db inventory count
-    await product.save();//commits changes to the product entry
+    await product.save({ transaction });
 
-    const order = new Order({
-      user: user._id,
-      product: product._id,
+    const order = await Order.create({
+      userId: user.id,
+      productId: product.id,
       quantity,
       totalPrice: product.price * quantity//multiplies unit price by requested volume quantities
-    });
+    }, { transaction });
 
-    const savedOrder = await order.save();//saves new purchases transanction document to database
-
-    // New Invoice Generation
     const invoiceNumber = `INV-${Date.now()}-${Math.floor(Math.random() * 1000)}`;
-    const invoice = new Invoice({
+    const savedInvoice = await Invoice.create({
       invoiceNumber,
-      order: savedOrder._id,
-      user: user._id,
-      product: product._id,
+      orderId: order.id,
+      userId: user.id,
+      productId: product.id,
       quantity,
-      totalPrice: savedOrder.totalPrice
-    });
-
-    const savedInvoice = await invoice.save();
+      totalPrice: order.totalPrice
+    }, { transaction });
+    await transaction.commit();
 
     res.status(201).json({
       message: 'Order placed and invoice generated successfully',
-      order: savedOrder,
-      invoice: savedInvoice // sends the invoice back to the frontend
+      order,
+      invoice: savedInvoice
     });
   } catch (error) {
+    if (transaction) {
+      await transaction.rollback().catch(() => {});
+    }
     res.status(500).json({ error: 'Order placement failed', details: error.message });
   }
 });
 
 router.get('/my-invoices', isAuthenticated, async (req, res) => {
   try {
-    const invoices = await Invoice.find({ user: req.session.user.id })
-      .populate('product', 'name price')
-      .sort({ createdAt: -1 }); // newest first
+    const invoices = await Invoice.findAll({
+      where: { userId: req.user.id },
+      include: [{ model: Product, attributes: ['name', 'price'] }],
+      order: [['createdAt', 'DESC']]
+    });
 
     res.json(invoices);
   } catch (error) {
@@ -83,9 +84,11 @@ router.get('/my-invoices', isAuthenticated, async (req, res) => {
 
 router.get('/mine', isAuthenticated, async (req, res) => {
   try {
-    //finds purchases mapped specifically to logged in user id identifier string signatures 
-    const orders = await Order.find({ user: req.session.user.id })
-      .populate('product', 'name price description');//injects linked product sub-document parameter profiles details directly into return payloads
+    // Load the current user's orders and related product through Sequelize associations.
+    const orders = await Order.findAll({
+      where: { userId: req.user.id },
+      include: [{ model: Product, attributes: ['name', 'price', 'description'] }]
+    });
     res.json(orders);
   } catch (error) {
     res.status(500).json({ error: 'Unable to load orders' });

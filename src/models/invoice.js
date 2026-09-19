@@ -14,7 +14,7 @@ module.exports = (sequelize) => {
 
         invoiceNumber: {
 
-            type: DataTypes.STRING,
+            type: DataTypes.STRING(32),
             allowNull: false,
             unique: true
 
@@ -63,7 +63,13 @@ module.exports = (sequelize) => {
                 'Cancelled'
             ),
 
-            defaultValue: 'Pending'
+            defaultValue: 'Paid'
+
+        },
+
+        createdAt: {
+            type: DataTypes.DATE,
+            defaultValue: DataTypes.NOW
 
         }
 

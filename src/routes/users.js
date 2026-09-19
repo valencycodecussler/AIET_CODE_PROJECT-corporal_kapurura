@@ -1,22 +1,26 @@
 const express = require('express');
 const router = express.Router();
-const User = require('../models/users');
+const { Op } = require('sequelize');
+const { User: UserModel } = require('../models/db');
 const bcrypt = require('bcryptjs');
+const { createToken } = require('../utilities/auth');
+const { registrationValidation, loginValidation, validateRequest } = require('../utilities/validations');
 
 router.get('/all_users', async (req, res) => {
   try {
-    const users = await User.find().select('-password'); //finds all db records, explicitly excluding their password fields
+    // Exclude passwords at query time instead of using the Mongoose-only .select().
+    const users = await UserModel.findAll({ attributes: { exclude: ['password'] } });
     res.render('users', { users });
   } catch (error) {
     res.status(500).json({ error: 'Unable to load users' });
   }
 });
-//serves the register page template
+// Serve the registration page; the POST handler stores accounts through Sequelize.
 router.get('/register', (req, res) => {
   res.render('register', { title: 'Register' });
 });
 
-router.post('/register', async (req, res) => {
+router.post('/register', registrationValidation, validateRequest, async (req, res) => {
   try {
     const { username, email, password } = req.body;
 
@@ -26,11 +30,12 @@ router.post('/register', async (req, res) => {
       });
     }
 
-    const normalizedEmail = String(email).trim().toLowerCase();//sanitize email formatting
-    const trimmedUsername = String(username).trim();//remove leading/trailing spaces from userrname
+    const normalizedEmail = String(email).trim().toLowerCase();
+    const trimmedUsername = String(username).trim();
 
-    const existingUser = await User.findOne({ email: normalizedEmail } //checks if email or username is already taken in the database
-    );
+    const existingUser = await UserModel.findOne({
+      where: { [Op.or]: [{ email: normalizedEmail }, { username: trimmedUsername }] }
+    });
 
     if (existingUser) {
       return res.status(409).json({ //conflict status code
@@ -38,18 +43,17 @@ router.post('/register', async (req, res) => {
       });
     }
 
-    const salt = await bcrypt.genSalt(10);//generates encryption salt iterations
-    const hashedPassword = await bcrypt.hash(password, salt); //hashes plain text passwords securely
-    //instatiates a new mongo document  for my schema design bases on it
-    const newUser = new User({
+    // Hash before storing so the database never receives a plain-text password.
+    const salt = await bcrypt.genSalt(10);
+    const hashedPassword = await bcrypt.hash(password, salt);
+    // UserModel.create replaces the previous Mongoose new User().save() flow.
+    const savedUser = await UserModel.create({
       username: trimmedUsername,
       email: normalizedEmail,
       password: hashedPassword
     });
-
-    const savedUser = await newUser.save();//commits document object to db storage
-    const userResponse = savedUser.toObject();//converts mongo doc properties to plain text js object
-    delete userResponse.password;// manually strips the hashed password out before sending the response
+    const userResponse = savedUser.toJSON();
+    delete userResponse.password;
 
     // 201 created success code
     res.status(201).json({
@@ -69,7 +73,7 @@ router.get('/login', (req, res) => {
   res.render('login', { title: 'Login' }); //renders the login template
 });
 
-router.post('/login', async (req, res) => {
+router.post('/login', loginValidation, validateRequest, async (req, res) => {
   try {
     const { username, email, password } = req.body;
 
@@ -82,10 +86,11 @@ router.post('/login', async (req, res) => {
 
     const trimmedUsername = username ? String(username).trim() : null;
     const normalizedEmail = email ? String(email).trim().toLowerCase() : null;
-    //query user account records dynamically depending on which field the user logged in with 
-    const user = await User.findOne(
-         { email: normalizedEmail }
-    );
+    const user = await UserModel.findOne({
+      where: username
+        ? { username: trimmedUsername }
+        : { email: normalizedEmail }
+    });
 
     if (!user) {
       return res.status(401).json({ error: 'Invalid credentials' });//401 unauthorized
@@ -95,9 +100,9 @@ router.post('/login', async (req, res) => {
     if (!passwordMatch) {
       return res.status(401).json({ error: 'Invalid credentials' });
     }
-   //stores logged in user details to the current mongo session store database entry
-    req.session.user = { id: user._id.toString(), username: user.username };
-    res.json({ message: `Welcome, ${user.username}!`, user: user.username });
+    // Store only the fields needed by protected routes in the session.
+    req.session.user = { id: user.id, username: user.username };
+    res.json({ message: `Welcome, ${user.username}!`, user: user.username, token: createToken(user) });
   } catch (error) {
     res.status(500).json({ error: 'Login failed', details: error.message });
   }
@@ -108,28 +113,30 @@ router.post('/logout', (req, res) => {
     return res.status(400).json({ error: 'No active session' });
   }
 
-  //clears out the server session data store record
+  // Destroy the server-side session rather than only deleting client data.
   req.session.destroy(err => {
     if (err) {
       return res.status(500).send('Error logging out');
     }
-    //instruncts user browser to wipe out local session ID tracking cookie
+    // Remove the session cookie after the server session has been destroyed.
     res.clearCookie('sid');
     res.status(200).json({ message: 'User logged out successfully.' });
   });
 });
 
 router.get('/mydata', async (req, res) => {
-  if (!req.session.user) {//route auntentication proetection guard
+  if (!req.session.user) {
     return res.status(401).json({ error: 'Not authenticated' });
   }
 
   try {
-    const user = await User.findById(req.session.user.id).select('-password');//resolves user data from session id
+    const user = await UserModel.findByPk(req.session.user.id, {
+      attributes: { exclude: ['password'] }
+    });
     if (!user) {
       return res.status(404).json({ error: 'User not found' });
     }
-    res.json(user);//serves raw user document json profile data back
+    res.json(user);
   } catch (error) {
     res.status(500).json({ error: 'Unable to load user data' });
   }
@@ -141,7 +148,7 @@ router.post('/get_user', async (req, res) => {
     let query = null;
 
     if (id) {
-      query = { _id: id };
+      query = { id };
     } else if (username) {
       query = { username: String(username).trim() };
     }
@@ -150,7 +157,10 @@ router.post('/get_user', async (req, res) => {
       return res.status(400).json({ error: 'Please provide id or username' });
     }
 
-    const user = await User.findOne(query).select('-password');
+    const user = await UserModel.findOne({
+      where: query,
+      attributes: { exclude: ['password'] }
+    });
     if (!user) {
       return res.status(404).json({ error: 'User not found' });
     }
@@ -160,9 +170,11 @@ router.post('/get_user', async (req, res) => {
   }
 });
 
-router.get('/get_user_2/:id', async (req, res) => {//profile route pulling user data using a URL dynamic paramater (:id)
+router.get('/get_user_2/:id', async (req, res) => {
   try {
-    const user = await User.findById(req.params.id).select('-password');//reads dynamic variable out of route paramaters
+    const user = await UserModel.findByPk(req.params.id, {
+      attributes: { exclude: ['password'] }
+    });
     if (!user) {
       return res.status(404).json({ error: 'User not found' });
     }

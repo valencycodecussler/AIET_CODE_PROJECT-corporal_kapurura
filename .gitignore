@@ -1,4 +1,5 @@
-node_modules/
+# Installed dependencies stay local and are recreated with npm install.
+/node_modules/
+/src/node_modules/
 
-/package.json
 /package.lock.json

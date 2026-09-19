@@ -1,0 +1,26 @@
+{
+  "name": "aiet-code-project",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Gadget House Express application",
+  "main": "src/app.js",
+  "scripts": {
+    "start": "node src/app.js",
+    "dev": "nodemon src/app.js",
+    "check": "for %f in (src\\app.js src\\routes\\*.js src\\models\\*.js src\\utilities\\*.js) do node --check %f"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "dotenv": "^17.4.2",
+    "ejs": "^5.0.2",
+    "express": "^4.18.2",
+    "express-session": "^1.19.0",
+    "express-validator": "^7.3.2",
+    "morgan": "^1.10.1",
+    "mysql2": "^3.23.1",
+    "sequelize": "^6.37.8"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}

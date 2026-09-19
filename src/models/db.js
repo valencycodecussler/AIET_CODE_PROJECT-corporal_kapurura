@@ -12,13 +12,16 @@ const sequelize = new Sequelize(
     }
 );
 
-//  the models 
+// All models are initialized through this Sequelize instance so every route uses
+// the same MySQL connection and ORM API.
 const User = require('./users')(sequelize);
 const Product = require('./product')(sequelize);
 const Order = require('./order')(sequelize);
 const Invoice = require('./invoice')(sequelize);
+const CartItem = require('./cart-item')(sequelize);
 
-//  define associations
+// These associations replace the old Mongoose populate calls and allow Sequelize
+// include queries to load related users, products, orders, and invoices.
 User.hasMany(Order, {
     foreignKey: 'userId'
 });
@@ -27,12 +30,29 @@ Order.belongsTo(User, {
     foreignKey: 'userId'
 });
 
-// ...other associations...
+Product.hasMany(Order, { foreignKey: 'productId' });
+Order.belongsTo(Product, { foreignKey: 'productId' });
+
+User.hasMany(Invoice, { foreignKey: 'userId' });
+Invoice.belongsTo(User, { foreignKey: 'userId' });
+
+Product.hasMany(Invoice, { foreignKey: 'productId' });
+Invoice.belongsTo(Product, { foreignKey: 'productId' });
+
+User.hasMany(CartItem, { foreignKey: 'userId' });
+CartItem.belongsTo(User, { foreignKey: 'userId' });
+
+Product.hasMany(CartItem, { foreignKey: 'productId' });
+CartItem.belongsTo(Product, { foreignKey: 'productId' });
+
+Order.hasOne(Invoice, { foreignKey: 'orderId' });
+Invoice.belongsTo(Order, { foreignKey: 'orderId' });
 
 module.exports = {
     sequelize,
     User,
     Product,
     Order,
-    Invoice
+    Invoice,
+    CartItem
 };
