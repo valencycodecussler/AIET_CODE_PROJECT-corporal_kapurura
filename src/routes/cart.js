@@ -24,7 +24,7 @@ router.get('/', async (req, res) => {
     res.status(500).json({ error: 'Unable to load cart' });
   }
 });
-
+   
 router.post('/items', cartItemValidation, validateRequest, async (req, res) => {
   try {
     const { productId, quantity } = req.body;

@@ -61,7 +61,7 @@ router.post('/login', loginValidation, validateRequest, async (req, res) => {
     // Fixed the previous mismatch between loggedIn/userId and req.session.user;
     // protected order and invoice routes now receive one consistent identity.
     req.session.user = { id: user.id, username: user.username };
-    const token = createToken(user);
+    const token = createToken(user);//when a user logs in successfully, the endpoint generates a JWT token using the createToken function and sends it back to the client along with the user information. This token can be used for subsequent authenticated requests.  
 
     res.json({
       message: 'Login successful',
