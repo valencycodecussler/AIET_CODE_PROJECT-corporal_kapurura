@@ -10,10 +10,10 @@ services:
   db:
     image: mysql:latest
     environment:
-      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-}
-      MYSQL_ROOT_HOST: "%"
+      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-1234}
+      MYSQL_ROOT_HOST: -dockerdb
       MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
-      MYSQL_DATABASE: ${DB_NAME:-my-express-db}
+      MYSQL_DATABASE: ${DB_NAME:-expressdb}
     ports:
       - "127.0.0.1:3306:3306"
     volumes:
