@@ -10,9 +10,9 @@ services:
   db:
     image: mysql:latest
     environment:
-      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-1234}
-      MYSQL_ROOT_HOST: -dockerdb
-      MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-1234}
+      MYSQL_USER: app
+      MYSQL_PASSWORD: ${DB_PASSWORD:-local-development-only}
       MYSQL_DATABASE: ${DB_NAME:-expressdb}
     ports:
       - "127.0.0.1:3306:3306"
@@ -34,8 +34,9 @@ services:
     environment:
       DB_HOST: db
       DB_PORT: 3306
-      DB_NAME: ${DB_NAME:-my-express-db}
-      DB_USER: ${DB_USER:-root}
+      DB_NAME: ${DB_NAME:-expressdb}
+      DB_USER: app
+      DB_PASSWORD: ${DB_PASSWORD:-local-development-only}
       PORT: 3000
       NODE_ENV: production
     depends_on:
