@@ -15,7 +15,7 @@ services:
       MYSQL_PASSWORD: ${DB_PASSWORD:-local-development-only}
       MYSQL_DATABASE: ${DB_NAME:-expressdb}
     ports:
-      - "127.0.0.1:3306:3306"
+      - "127.0.0.1:3307:3306"
     volumes:
       - db_data:/var/lib/mysql
       - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
@@ -43,7 +43,7 @@ services:
       db:
         condition: service_healthy
     ports:
-      - "3000:3000"
+      - "3001:3000"
 
 volumes:
   db_data:

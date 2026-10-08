@@ -1,3 +1,4 @@
+const { Session } = require('express-session');
 const { Sequelize } = require('sequelize');
 require('dotenv').config();
 
@@ -19,6 +20,7 @@ const Product = require('./product')(sequelize);
 const Order = require('./order')(sequelize);
 const Invoice = require('./invoice')(sequelize);
 const CartItem = require('./cart-item')(sequelize);
+const Session = require('./session')(sequelize);
 
 // These associations replace the old Mongoose populate calls and allow Sequelize
 // include queries to load related users, products, orders, and invoices.
@@ -48,11 +50,19 @@ CartItem.belongsTo(Product, { foreignKey: 'productId' });
 Order.hasOne(Invoice, { foreignKey: 'orderId' });
 Invoice.belongsTo(Order, { foreignKey: 'orderId' });
 
+User.hasMany(Session,{foreignKey:'userId'});
+Session.belongsTo(User,{foreignKey:'userId'});
+
+
+
 module.exports = {
     sequelize,
     User,
     Product,
     Order,
     Invoice,
-    CartItem
+    CartItem,
+    Session
 };
+
+/*Session is now registered on the same sequelize instance, your existing sequelize.sync() call in app.js will create the sessions table automatically on first boot.No manual SQL required. */
