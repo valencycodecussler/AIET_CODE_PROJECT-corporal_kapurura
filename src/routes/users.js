@@ -142,26 +142,27 @@ router.get('/mydata', async (req, res) => {
   }
 });
 
-router.get('/dashboard', async (req, res) => {
-  if (!req.session.user) {
-    return res.redirect('/users/login'); 
+//tells Express to respond when someone visits the URL using a GET request.
+router.get('/dashboard', async (req, res) => { //is the URL path
+  if (!req.session.user) { // req represents the incoming request from the visitor's browser.
+    return res.redirect('/users/login'); //res represents the incoming request from the visitor's browser. aync allows the function to wait for certain operations to wait for certain operations that take time, such as retrieving data from a database.
   }
 
   try {
-    const sessions = await Session.findAll({
+    const sessions = await Session.findAll({ 
       where: {
         userId: req.session.user.id,
-        expires: { [Op.gt]: new Date() }
+        expires: { [Op.gt]: new Date() } //gets the current data and time, Op.gt means greater than, meaning the query asks whether the session's expiration time is later thean the current timew.
       },
-      attributes: ['sid', 'expires'],
-      order: [['expires', 'ASC']]
+      attributes: ['sid', 'expires'], //two fields only needed to be returned by this particular query
+      order: [['expires', 'ASC']] //tells the db how to arrange the matching records.ASC means ascending order.The sessions are therefore arranged by expiration time, from the earliest expiration to the latest.
     });
-
-    res.render('dashboard', {
+//Once the database query succeeds, this part displays the dashboard page.
+    res.render('dashboard', { // renders the dashboard template and supply it with data
       title: 'Dashboard',
-      username: req.session.user.username,
-      sessions,
-      currentSessionId: req.sessionID
+      username: req.session.user.username, //gets the username stored in the current user's session from the stored session JSON/ current session object, not from database query
+      sessions, //passes the results of session.findAll()into the dashboard template
+      currentSessionId: req.sessionID //the sid for matching this request's cookie
     });
   } catch (error) {
     console.error('Dashboard session lookup failed:', error);
