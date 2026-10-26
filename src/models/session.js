@@ -27,6 +27,7 @@ module.exports = (sequelize)=> sequelize.define('Session',{
 });
 
 /* NOTES
+the connect-session sequelize  library plugs directly into my existing sequelize instance and creates the table for me.
 sid - the session ID from the cookie.Primary Key
 userId - custom field, not part of the default library schema.Useful so you can do Session.findAll({where:{userId}}) to list a user's active sessions, or force-logout a user.Optional but recommended for an e-commerce app.
 expires - DATE the store uses for TTL.

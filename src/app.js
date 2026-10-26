@@ -7,13 +7,16 @@ const authRouter = require('./routes/auth');
 const logger = require('morgan');
 const app = express();
 const port = process.env.PORT || 3000;
-const { sequelize, User, Product, Order, Invoice,CartItem,Session } = require('./models/db');
+const { sequelize, User, Product, Order, Invoice,CartItem } = require('./models/db');
 
 
 const sessionStore = new SequelizeStore({
   db:sequelize,
-  table:'sessions',
-  model:Session,
+  table:'Session',
+  extendDefaultFields: (defaults, data) => ({
+    ...defaults,
+    userId: data.user ? data.user.id : null
+  }),
   checkExpirationInterval : 15 * 60 * 1000,
   expiration: 24 * 60 * 60 * 1000
 });

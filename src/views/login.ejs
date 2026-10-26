@@ -5,7 +5,7 @@
 </head>
 <body>
   <h1>Login to Gadget House</h1>
-  <form action="/users/login" method="POST">
+  <form id="login-form" action="/users/login" method="POST">
     <div>
       <label for="username">Username</label>
       <input id="username" type="text" name="username" placeholder="Username">
@@ -20,6 +20,35 @@
     </div>
     <button type="submit">Login</button>
   </form>
+  <p id="login-error" role="alert" hidden></p>
   <p>New user? <a href="/users/register">Register here</a></p>
+  <script>
+    document.getElementById('login-form').addEventListener('submit', async event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      const errorMessage = document.getElementById('login-error');
+      errorMessage.hidden = true;
+
+      try {
+        const response = await fetch(form.action, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          body: new URLSearchParams(new FormData(form))
+        });
+        const result = await response.json();
+
+        if (!response.ok) {
+          errorMessage.textContent = result.error || 'Login failed';
+          errorMessage.hidden = false;
+          return;
+        }
+
+        window.location.assign('/users/dashboard');
+      } catch (error) {
+        errorMessage.textContent = 'Unable to log in. Please try again.';
+        errorMessage.hidden = false;
+      }
+    });
+  </script>
 </body>
 </html>

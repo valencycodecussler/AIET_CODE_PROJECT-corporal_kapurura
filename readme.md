@@ -152,6 +152,8 @@ Logs the current user out and ends their session.
 Retrieves a specific user's infromation by their ID.
 127.0.0.1:3000/Users/My_Data:
 Displays the curreently logged in user's own profile and data.
+127.0.0.1:3000/Users/Dashboard:
+Displays the signed-in user's active login sessions. This page requires a session cookie and redirects signed-out visitors to the login page.
 ---
 
 ## 💻 4. Development Phase

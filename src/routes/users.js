@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const { Op } = require('sequelize');
-const { User: UserModel } = require('../models/db');
+const { User: UserModel, Session } = require('../models/db');
 const bcrypt = require('bcryptjs');
 const { createToken } = require('../utilities/auth');
 const { registrationValidation, loginValidation, validateRequest } = require('../utilities/validations');
@@ -142,6 +142,33 @@ router.get('/mydata', async (req, res) => {
   }
 });
 
+router.get('/dashboard', async (req, res) => {
+  if (!req.session.user) {
+    return res.redirect('/users/login'); 
+  }
+
+  try {
+    const sessions = await Session.findAll({
+      where: {
+        userId: req.session.user.id,
+        expires: { [Op.gt]: new Date() }
+      },
+      attributes: ['sid', 'expires'],
+      order: [['expires', 'ASC']]
+    });
+
+    res.render('dashboard', {
+      title: 'Dashboard',
+      username: req.session.user.username,
+      sessions,
+      currentSessionId: req.sessionID
+    });
+  } catch (error) {
+    console.error('Dashboard session lookup failed:', error);
+    res.status(500).json({ error: 'Unable to load dashboard sessions' });
+  }
+});
+
 router.post('/get_user', async (req, res) => {
   try {
     const { id, username } = req.body;
@@ -185,5 +212,4 @@ router.get('/get_user_2/:id', async (req, res) => {
 });
 
 module.exports = router;
-
 
