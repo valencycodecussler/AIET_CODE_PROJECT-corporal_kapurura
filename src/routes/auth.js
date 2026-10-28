@@ -4,8 +4,7 @@ const { User } = require('../models/db');
 const bcrypt = require('bcryptjs');
 const { createToken } = require('../utilities/auth');
 const { registrationValidation, loginValidation, validateRequest } = require('../utilities/validations');
-const saltRounds = 10;   
-
+   
 router.post('/register', registrationValidation, validateRequest, async (req, res) => {
   try {
     const { username, email, password } = req.body;
@@ -20,7 +19,7 @@ router.post('/register', registrationValidation, validateRequest, async (req, re
     if (existing) {
       return res.status(409).json({ error: 'Email already registered' });
     }
-
+    const saltRounds = 10;
     const hashedPassword = await bcrypt.hash(password, saltRounds);
     const newUser = await User.create({
       username: username.trim(),
