@@ -4,10 +4,13 @@ const session = require('express-session');
 const SequelizeStore = require('connect-session-sequelize')(session.Store);
 require('dotenv').config();
 const authRouter = require('./routes/auth');
-const logger = require('morgan');
+require('dotenv').config();
 const app = express();
 const port = process.env.PORT || 3000;
 const { sequelize, User, Product, Order, Invoice,CartItem } = require('./models/db');
+ 
+
+
 
 
 const sessionStore = new SequelizeStore({
@@ -22,8 +25,6 @@ const sessionStore = new SequelizeStore({
 });
 
 
-
-app.use(logger('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));//for form data if neeeded
 

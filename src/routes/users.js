@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { Op } = require('sequelize');
+const  {Op}  = require('sequelize');
 const { User: UserModel, Session } = require('../models/db');
 const bcrypt = require('bcryptjs');
 const { createToken } = require('../utilities/auth');
@@ -20,7 +20,8 @@ router.get('/register', (req, res) => {
   res.render('register', { title: 'Register' });
 });
 
-router.post('/register', registrationValidation, validateRequest, async (req, res) => {
+///TODO: Add a check for the validation of the isemail to prevent 500 better to return 400 Bad request
+router.post('/register', registrationValidation, async (req, res) => {
   try {
     const { username, email, password } = req.body;
 
@@ -30,11 +31,9 @@ router.post('/register', registrationValidation, validateRequest, async (req, re
       });
     }
 
-    const normalizedEmail = String(email).trim().toLowerCase();
-    const trimmedUsername = String(username).trim();
-
+  
     const existingUser = await UserModel.findOne({
-      where: { [Op.or]: [{ email: normalizedEmail }, { username: trimmedUsername }] }
+      where: {email:email}
     });
 
     if (existingUser) {
@@ -48,8 +47,8 @@ router.post('/register', registrationValidation, validateRequest, async (req, re
     const hashedPassword = await bcrypt.hash(password, salt);
     // UserModel.create replaces the previous Mongoose new User().save() flow.
     const savedUser = await UserModel.create({
-      username: trimmedUsername,
-      email: normalizedEmail,
+      username: username,
+      email: email,
       password: hashedPassword
     });
     const userResponse = savedUser.toJSON();
@@ -73,7 +72,7 @@ router.get('/login', (req, res) => {
   res.render('login', { title: 'Login' }); //renders the login template
 });
 
-router.post('/login', loginValidation, validateRequest, async (req, res) => {
+router.post('/login', loginValidation, async (req, res) => {
   try {
     const { username, email, password } = req.body;
 
@@ -149,10 +148,16 @@ router.get('/dashboard', async (req, res) => { //is the URL path
   }
 
   try {
+    const today_session =  new Date()
+    //today_session
+    
+
     const sessions = await Session.findAll({ 
+
       where: {
         userId: req.session.user.id,
-        expires: { [Op.gt]: new Date() } //gets the current data and time, Op.gt means greater than, meaning the query asks whether the session's expiration time is later thean the current timew.
+        expires: {[Op.gt]: new Date(),
+                   } //gets the current data and time, Op.gt means greater than, meaning the query asks whether the session's expiration time is later thean the current timew.
       },
       attributes: ['sid', 'expires'], //two fields only needed to be returned by this particular query
       order: [['expires', 'ASC']] //tells the db how to arrange the matching records.ASC means ascending order.The sessions are therefore arranged by expiration time, from the earliest expiration to the latest.

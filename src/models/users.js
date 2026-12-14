@@ -31,7 +31,11 @@ module.exports = (sequelize) => {
         regDate: {
             type: DataTypes.DATE,
             defaultValue: DataTypes.NOW
-        }
+        },
+        roles:{
+            type:DataTypes.INTEGER,
+            allowNull: false,
+        defaultValue:0  }
 
     }, {
         tableName: 'users',
