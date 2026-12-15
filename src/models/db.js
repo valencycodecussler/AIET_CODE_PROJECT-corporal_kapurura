@@ -66,4 +66,12 @@ module.exports = {
     Session: session
 };
 
+
+/*
+Host: sql7.freesqldatabase.com
+Database name: sql7842676
+Database user: sql7842676
+Database password: uDWyTFGExp
+Port number: 3306*/
+
 /*Session is now registered on the same sequelize instance,my existing sequelize.sync() call in app.js will create the sessions table automatically on first boot.No manual SQL required. */
