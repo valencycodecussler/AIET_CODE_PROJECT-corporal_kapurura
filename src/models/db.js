@@ -1,17 +1,22 @@
 const { Sequelize } = require('sequelize');
 
 require('dotenv').config();
-const  {MYSQLUSER,MYSQLPASSWORD,RAILWAY_TCP_PROXY_DOMAIN,RAILWAY_TCP_PROXY_PORT,MYSQLDATABASE} = process.env;
+const  {Host,Name,Password,Port,user} = process.env;
 
 //const connectionString =  `mysql://root:XFQxULWTVWlNDErnJzZPdnTnmEvnhHEb@mysql.railway.internal:${{RAILWAY_TCP_PROXY_PORT}}/${{MYSQLDATABASE}}`;
 const conn = 'mysql://root:XFQxULWTVWlNDErnJzZPdnTnmEvnhHEb@mysql.railway.internal:3306/railway'
 const sequelize = new Sequelize(
- conn,
+{
+host:process.env.Host,
+name:process.env.Name,
+user:process.env.user,
+password:process.env.Password,
+port:3306     },
     {
-        host: process.env.MYSQL_HOST,
+        host: process.env.Host,
         dialect: 'mysql',
         logging: false
-    }
+    } 
 );
 
 // All models are initialized through this Sequelize instance so every route uses
