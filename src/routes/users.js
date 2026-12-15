@@ -115,6 +115,7 @@ router.post('/logout', (req, res) => {
   // Destroy the server-side session rather than only deleting client data.
   req.session.destroy(err => {
     if (err) {
+      console.error(`[Error] Failed to logout ${err}`)
       return res.status(500).send('Error logging out');
     }
     // Remove the session cookie after the server session has been destroyed.

@@ -1,4 +1,5 @@
 const { DataTypes } = require('sequelize');
+const { User } = require('./db');
 
 module.exports = (sequelize) => {
     const User = sequelize.define('User', {
@@ -44,4 +45,6 @@ module.exports = (sequelize) => {
 
     return User;
 };
+
+
 

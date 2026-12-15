@@ -15,7 +15,12 @@ const sequelize = new Sequelize(
         logging: false
     } 
 );
-
+let get_user =async ()=>{
+const query = await sequelize.query("SELECT * FROM users")
+console.log(query)
+let [rows] = query
+console.log(rows)
+}
 // All models are initialized through this Sequelize instance so every route uses
 // the same MySQL connection and ORM API.
 const User = require('./users')(sequelize);
@@ -65,7 +70,8 @@ module.exports = {
     Invoice,
     CartItem,
     session,
-    Session: session
+    Session: session,
+    get_user
 };
 
 

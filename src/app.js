@@ -7,7 +7,7 @@ const authRouter = require('./routes/auth');
 require('dotenv').config();
 const app = express();
 const port = process.env.PORT || 3000;
-const { sequelize, User, Product, Order, Invoice,CartItem } = require('./models/db');
+const { sequelize, User, Product, Order, Invoice,CartItem,get_user } = require('./models/db');
 
 
 const sessionStore = new SequelizeStore({
@@ -62,6 +62,7 @@ app.use(async (req, res, next) => {
   }
 });
 
+//get_user()
 app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'ejs');
 
