@@ -8,9 +8,6 @@ require('dotenv').config();
 const app = express();
 const port = process.env.PORT || 3000;
 const { sequelize, User, Product, Order, Invoice,CartItem } = require('./models/db');
- 
-
-
 
 
 const sessionStore = new SequelizeStore({
