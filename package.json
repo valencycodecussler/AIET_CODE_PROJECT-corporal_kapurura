@@ -6,7 +6,7 @@
   "main": "src/app.js",
   "scripts": {
     "start": "node src/app.js",
-    "build": "tsc",
+    "build": "js",
     "dev": "npx nodemon src/app.js",
     "check": "for %f in (src\\app.js src\\routes\\*.js src\\models\\*.js src\\utilities\\*.js) do node --check %f"
   },
@@ -21,6 +21,7 @@
     "jsonwebtoken": "^9.0.3",
     "mysql": "^2.18.1",
     "mysql2": "^3.24.5",
+    "tsc": "^2.0.4",
     "winston": "^3.19.0"
   },
   "devDependencies": {
