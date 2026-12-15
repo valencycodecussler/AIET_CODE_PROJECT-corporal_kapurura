@@ -1,14 +1,16 @@
 const { Sequelize } = require('sequelize');
 
 require('dotenv').config();
-const  {MYSQLUSER,MYSQLPASSWORD,RAILWAY_TCP_PROXY_DOMAIN,RAILWAY_TCP_PROXY_PORT,MYSQLDATABASE} = process.env;
+const  {DB_NAME,DB_USER,DB_PASSWORD,DB_HOST} = process.env; 
 
 //const connectionString =  `mysql://root:XFQxULWTVWlNDErnJzZPdnTnmEvnhHEb@mysql.railway.internal:${{RAILWAY_TCP_PROXY_PORT}}/${{MYSQLDATABASE}}`;
-const conn = 'mysql://root:XFQxULWTVWlNDErnJzZPdnTnmEvnhHEb@mysql.railway.internal:3306/railway'
+//const conn = 'mysql://%3A%20sql7842676%20:%20uDWyTFGExp%20@Host: sql7.freesqldatabase.com:3306/ sql7842676 '
 const sequelize = new Sequelize(
- conn,
+  process.env.DB_NAME,
+  process.env.DB_USER,
+  process.env.DB_PASSWORD,
     {
-        host: process.env.MYSQL_HOST,
+        host: process.env.DB_HOST,
         dialect: 'mysql',
         logging: false
     }
