@@ -6,7 +6,7 @@
   "main": "src/app.js",
   "scripts": {
     "start": "node src/app.js",
-    "build": "js",
+    "build": "echo 'No build step required'",
     "dev": "npx nodemon src/app.js",
     "check": "for %f in (src\\app.js src\\routes\\*.js src\\models\\*.js src\\utilities\\*.js) do node --check %f"
   },
